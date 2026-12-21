@@ -1,6 +1,6 @@
 # mp-markdown
 
-[darknessomi](https://github.com/darknessomi) 开发和维护的原生微信小程序富文本组件，支持 Markdown 和 HTML。可直接复制到微信小程序中使用，支持表格横向滚动、中文标题锚点、图片预览和代码块。
+原生微信小程序富文本组件，支持 Markdown 和 HTML。可直接复制到微信小程序中使用，支持表格横向滚动、中文标题锚点、图片预览和代码块。
 
 [预构建组件](dist/mp-weixin) 默认包含 Markdown 插件。页面可同时显示两种格式的内容，按组件实例选择解析方式。
 
