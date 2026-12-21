@@ -13,6 +13,8 @@
 | 上游基线 · [mp-html](https://github.com/jin-yufeng/mp-html/tree/v2.5.3) | 2.5.3 |
 | Markdown 解析器 · [Marked](https://github.com/markedjs/marked/releases/tag/v18.4.2) | 18.4.2 |
 
+各版本的变更和升级步骤见[版本记录](https://github.com/darknessomi/mp-markdown/blob/master/CHANGELOG.md)。
+
 ## 安装与注册
 
 在小程序的 `package.json` 所在目录安装组件，然后在微信开发者工具中选择「工具 → 构建 npm」。
