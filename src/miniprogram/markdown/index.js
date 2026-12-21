@@ -1,19 +1,8 @@
-const { marked } = require('marked')
 const styledTags = new Set(['p', 'ol', 'ul', 'li', 'table', 'tr', 'td', 'th', 'blockquote', 'pre', 'code'])
 
-function Markdown (vm) {
-  this.vm = vm
-  this.index = 0
-  vm._ids = Object.create(null)
-}
-
-Markdown.prototype.onUpdate = function (content, config, append) {
-  // 高亮等插件会嵌套调用解析器，只有整篇替换才清空锚点。
-  if (append === false) {
-    this.vm._ids = Object.create(null)
-    this.index = 0
-  }
-  if (this.vm.data.markdown) return marked.parse(content, { async: false })
+function parseMarkdown (content) {
+  const { marked } = require('marked')
+  return marked.parse(content, { async: false })
 }
 
 // 保留旧版标题链接的大小写、标点和重复标题处理规则。
@@ -27,19 +16,18 @@ function headingId (text, ids) {
   return id
 }
 
-Markdown.prototype.onParse = function (node, parser) {
-  if (!parser.options.markdown || !node.attrs) return
-  if (parser.options.useAnchor) {
-    const ids = this.vm._ids
+function applyMarkdownNode (node, vm) {
+  if (vm.data.useAnchor) {
+    const ids = vm._ids
     if (!node.attrs.id && /^h[1-6]$/.test(node.name)) {
-      node.attrs.id = headingId(this.vm.getText(node.children), ids)
+      node.attrs.id = headingId(vm.getText(node.children), ids)
     }
     const id = node.attrs.id
     if (id) {
       // 中文等特殊字符无法直接用于微信节点选择器。
       ids[id] = /^[a-zA-Z_][\w-]*$/.test(id) && !id.startsWith('md-anchor-')
         ? id
-        : 'md-anchor-' + this.index++
+        : 'md-anchor-' + vm._anchorIndex++
       node.attrs.id = ids[id]
     }
   }
@@ -48,4 +36,4 @@ Markdown.prototype.onParse = function (node, parser) {
   }
 }
 
-module.exports = Markdown
+module.exports = { parseMarkdown, applyMarkdownNode }

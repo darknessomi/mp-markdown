@@ -19,6 +19,14 @@ test('Markdown is opt-in and raw HTML keeps its own classes', () => {
   expect(html.getText().trim()).toBe('**原文**')
 })
 
+test('HTML keeps inline styles and native media without applying embedded stylesheets', () => {
+  const vm = render('<style>p { color: red }</style><p style="font-size:14px">正文</p><audio src="a.mp3"></audio><video><source src="v.mp4"></video>', { markdown: false })
+  const [p, audio, video] = vm.data.nodes
+  expect(p.attrs.style).toBe('font-size:14px')
+  expect(audio).toMatchObject({ name: 'audio', src: ['a.mp3'] })
+  expect(video).toMatchObject({ name: 'video', src: ['v.mp4'] })
+})
+
 test('Chinese punctuation does not add invisible characters or change code', () => {
   const vm = render('**测试**，成功\n\n`**代码**，`\n\n```js\n**代码**，\n```')
   const [paragraph, inline, block] = vm.data.nodes
@@ -50,6 +58,14 @@ test('heading links support Chinese, duplicate names, appending, and replacing c
   expect(vm._ids['标题-1']).not.toBe(heading.attrs.id)
   vm.setContent('## 新标题')
   expect(Object.keys(vm._ids)).toEqual(['新标题'])
+})
+
+test('navigateTo resolves encoded Markdown heading links in the component', async () => {
+  const vm = render('## 章节\n\n[跳转](#章节)', { useAnchor: true })
+  const [heading, paragraph] = vm.data.nodes
+  const link = paragraph.children[0].attrs.href
+  await expect(vm.navigateTo(link.slice(1))).resolves.toBeUndefined()
+  expect(heading.attrs.id).toBe(vm._ids['章节'])
 })
 
 test('whitespace-only Markdown clears the previous render', () => {

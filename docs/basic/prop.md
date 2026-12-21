@@ -5,7 +5,7 @@
 | 属性 | 默认值 | 说明 |
 | --- | --- | --- |
 | `content` | 空字符串 | 需要渲染的内容 |
-| `markdown` | `false` | 使用 [Markdown 插件](../../plugins/markdown/README.md) 解析输入 |
+| `markdown` | `false` | 默认按 HTML 解析。开启后，`content` 和 `setContent()` 接收 Markdown |
 | `text-formatter` | 空字符串 | 选择已注册的 [Pangu 或自定义排版函数](../../README.md#pangu-中英文排版)，例如 `text-formatter="pangu"`。未注册、抛错或返回非字符串时保留原文 |
 | `container-style` | 空字符串 | 容器行内样式，例如 `padding: 16px` |
 | `tag-style` | 空对象 | 标签名到行内样式的映射，例如 `{p: 'line-height:1.8'}`，需在传入内容前设置 |
@@ -23,4 +23,4 @@
 | `set-title` | `true` | 把 HTML 的 `<title>` 设置为页面标题 |
 | `use-anchor` | 关闭 | 启用锚点。传入数字可指定纵向偏移量，单位为 px |
 
-若需要对所有文章使用同一组样式，可在 [构建配置](../../tools/config.js) 中设置 `externStyle`。行内样式直接生效，传入的 HTML 中若有 `<style>` 标签则需启用 [style 插件](../../plugins/style/README.md)。
+可通过 `container-style`、`tag-style` 和全局样式[统一设置文章排版](../../README.md#从小程序自定义样式)。HTML 支持行内样式，正文中的 `<style>` 标签会被忽略。

@@ -1,11 +1,13 @@
 const Parser = require('./parser')
-const plugins = []
 
 Component({
   data: {
     nodes: []
   },
   properties: {
+    // 默认解析 HTML，开启后先把 Markdown 转换为 HTML。
+    markdown: Boolean,
+
     /**
      * @description 容器的样式
      * @type {String}
@@ -13,7 +15,7 @@ Component({
     containerStyle: String,
 
     /**
-     * @description 用于渲染的 html 字符串
+     * @description 用于渲染的 HTML 或 Markdown 字符串
      * @type {String}
      */
     content: String,
@@ -143,18 +145,6 @@ Component({
     }
   },
 
-  created () {
-    this.plugins = []
-    for (let i = plugins.length; i--;) {
-      this.plugins.push(new plugins[i](this))
-    }
-  },
-
-  detached () {
-    // 注销插件
-    this._hook('onDetached')
-  },
-
   methods: {
     /**
      * @description 将锚点跳转的范围限定在一个 scroll-view 内
@@ -183,6 +173,13 @@ Component({
         if (!this.data.useAnchor) {
           reject(Error('Anchor is disabled'))
           return
+        }
+        if (this._ids && id) {
+          try {
+            id = this._ids[decodeURIComponent(id)] || id
+          } catch {
+            id = this._ids[id] || id
+          }
         }
         // 跨组件选择器
         const deep = '>>>'
@@ -287,17 +284,19 @@ Component({
 
     /**
      * @description 设置富文本内容
-     * @param {string} content 要渲染的 html 字符串
+     * @param {string} content 要渲染的 HTML 或 Markdown 字符串
      * @param {boolean} append 是否在尾部追加
      */
     setContent (content, append) {
       if (!this.imgList || !append) {
         this.imgList = []
+        this._ids = Object.create(null)
+        this._anchorIndex = 0
       }
       this._videos = []
 
       const data = {}
-      const nodes = new Parser(this).parse(content, !!append)
+      const nodes = new Parser(this).parse(content)
       // 尾部追加内容
       if (append) {
         for (let i = this.data.nodes.length, j = nodes.length; j--;) {
@@ -307,10 +306,7 @@ Component({
         data.nodes = nodes
       }
 
-      this.setData(data, () => {
-        this._hook('onLoad')
-        this.triggerEvent('load')
-      })
+      this.setData(data, () => this.triggerEvent('load'))
 
       if (this.data.lazyLoad || this.imgList._unloadimgs < this.imgList.length / 2) {
         // 设置懒加载，每 350ms 获取高度，不变则认为加载完毕
@@ -336,18 +332,6 @@ Component({
           }).catch(() => {
             this.triggerEvent('ready', {})
           })
-        }
-      }
-    },
-
-    /**
-     * @description 调用插件的钩子函数
-     * @private
-     */
-    _hook (name) {
-      for (let i = plugins.length; i--;) {
-        if (this.plugins[i][name]) {
-          this.plugins[i][name]()
         }
       }
     },

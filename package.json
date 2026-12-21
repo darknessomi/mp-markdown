@@ -27,14 +27,14 @@
     "pangu"
   ],
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "node tools/build.js",
     "build:weixin": "npm run build",
     "dev": "node tools/build.js --dev",
     "dev:weixin": "npm run dev",
-    "watch": "node --watch --watch-path=src --watch-path=plugins --watch-path=tools --watch-path=test/content.js tools/build.js --dev",
+    "watch": "node --watch --watch-path=src --watch-path=tools --watch-path=test/content.js tools/build.js --dev",
     "watch:weixin": "npm run watch",
     "test": "npm run dev && esbuild pangu/shared --bundle --platform=neutral --format=cjs --target=es2018 --outfile=dev/pangu.js && jest --runInBand",
     "coverage": "npm test -- --coverage",
@@ -46,8 +46,7 @@
       "App",
       "Page",
       "Component",
-      "wx",
-      "requirePlugin"
+      "wx"
     ],
     "envs": [
       "jest",
@@ -55,8 +54,7 @@
     ],
     "ignore": [
       "dist/**",
-      "dev/**",
-      "**/*.min.js"
+      "dev/**"
     ]
   },
   "jest": {
@@ -75,8 +73,8 @@
     "miniprogram-simulate": "^1.7.0",
     "pangu": "11.0.0",
     "standard": "^17.1.2",
-    "stylelint": "^16.18.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-recess-order": "^7.10.2",
-    "stylelint-config-standard": "^38.0.0"
+    "stylelint-config-standard": "^41.1.0"
   }
 }

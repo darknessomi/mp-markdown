@@ -3,12 +3,13 @@
  */
 
 const { getTextFormatter } = require('./formatter')
+const { parseMarkdown, applyMarkdownNode } = require('./markdown/index')
 const protectedTags = makeMap('a,code,pre,kbd,samp,svg,audio,video')
 
 // 配置
 const config = {
   // 信任的标签（保持标签名不变）
-  trustTags: makeMap('a,abbr,ad,audio,b,blockquote,br,code,col,colgroup,dd,del,dl,dt,div,em,fieldset,h1,h2,h3,h4,h5,h6,hr,i,img,ins,label,legend,li,ol,p,q,ruby,rt,source,span,strong,sub,sup,table,tbody,td,tfoot,th,thead,tr,title,ul,video'),
+  trustTags: makeMap('a,abbr,audio,b,blockquote,br,code,col,colgroup,dd,del,dl,dt,div,em,fieldset,h1,h2,h3,h4,h5,h6,hr,i,img,ins,label,legend,li,ol,p,q,ruby,rt,source,span,strong,sub,sup,table,tbody,td,tfoot,th,thead,tr,title,ul,video'),
 
   // 块级标签（转为 div，其他的非信任标签转为 span）
   blockTags: makeMap('address,article,aside,body,caption,center,cite,footer,header,html,nav,pre,section'),
@@ -71,7 +72,6 @@ const config = {
     foreignobject: 'foreignObject'
   }
 }
-const tagSelector = {}
 let windowWidth, system
 if (wx.canIUse('getWindowInfo')) {
   windowWidth = wx.getWindowInfo().windowWidth
@@ -155,11 +155,11 @@ function mergeNodes (nodes) {
  * @param {Object} vm 组件实例
  */
 function Parser (vm) {
+  this.vm = vm
   this.options = vm.data || {}
   this.tagStyle = Object.assign({}, config.tagStyle, this.options.tagStyle)
   this.imgList = vm.imgList || []
   this.imgList._unloadimgs = 0
-  this.plugins = vm.plugins || []
   this.attrs = Object.create(null)
   this.stack = []
   this.nodes = []
@@ -169,17 +169,9 @@ function Parser (vm) {
 /**
  * @description 执行解析
  * @param {String} content 要解析的文本
- * @param {Boolean} append 是否在原有内容后追加
  */
-Parser.prototype.parse = function (content, append) {
-  // 插件处理
-  for (let i = this.plugins.length; i--;) {
-    if (this.plugins[i].onUpdate) {
-      const updated = this.plugins[i].onUpdate(content, config, append)
-      if (typeof updated === 'string') content = updated
-    }
-  }
-
+Parser.prototype.parse = function (content) {
+  if (this.options.markdown) content = parseMarkdown(content)
   const format = getTextFormatter(this.options.textFormatter)
   if (format) this.textNodes = []
   new Lexer(this).parse(content)
@@ -187,7 +179,7 @@ Parser.prototype.parse = function (content, append) {
   while (this.stack.length) {
     this.popNode()
   }
-  // 标题锚点等插件处理完原文后再改显示文本，结果不再经过解析器。
+  // 用原文生成标题锚点后再排版，结果不再经过解析器。
   if (format) {
     for (const node of this.textNodes) node.text = format(node.text)
   }
@@ -206,18 +198,6 @@ Parser.prototype.expose = function () {
     if (item.c || item.name === 'a' || item.name === 'video' || item.name === 'audio') return
     item.c = 1
   }
-}
-
-/**
- * @description 处理插件
- * @param {Object} node 要处理的标签
- * @returns {Boolean} 是否要移除此标签
- */
-Parser.prototype.hook = function (node) {
-  for (let i = this.plugins.length; i--;) {
-    if (this.plugins[i].onParse && this.plugins[i].onParse(node, this) === false) return false
-  }
-  return true
 }
 
 /**
@@ -247,6 +227,7 @@ Parser.prototype.getUrl = function (url) {
  * @returns {Object}
  */
 Parser.prototype.parseStyle = function (node) {
+  if (this.options.markdown) applyMarkdownNode(node, this.vm)
   const attrs = node.attrs
   const list = (this.tagStyle[node.name] || '').split(';').concat((attrs.style || '').split(';'))
   const styleObj = {}
@@ -374,11 +355,6 @@ Parser.prototype.onOpenTag = function (selfClose) {
   const siblings = parent ? parent.children : this.nodes
   const close = this.xml ? selfClose : config.voidTags[node.name]
 
-  // 替换标签名选择器
-  if (tagSelector[node.name]) {
-    attrs.class = tagSelector[node.name] + (attrs.class ? ' ' + attrs.class : '')
-  }
-
   // 转换 embed 标签
   if (node.name === 'embed') {
     const src = attrs.src || ''
@@ -416,7 +392,7 @@ Parser.prototype.onOpenTag = function (selfClose) {
   // 处理自闭合标签
   if (close) {
     // 要被移除的标签
-    if (!this.hook(node) || config.ignoreTags[node.name]) {
+    if (config.ignoreTags[node.name]) {
       if (node.name === 'base' && !this.options.domain) {
         // 通过 base 标签设置主域名
         this.options.domain = attrs.href
@@ -572,7 +548,6 @@ Parser.prototype.onCloseTag = function (name) {
     siblings.push({
       name,
       attrs: {
-        class: tagSelector[name],
         style: this.tagStyle[name]
       }
     })
@@ -590,7 +565,7 @@ Parser.prototype.popNode = function () {
   const parent = this.stack[this.stack.length - 1]
   const siblings = parent ? parent.children : this.nodes
 
-  if (!this.hook(node) || config.ignoreTags[node.name]) {
+  if (config.ignoreTags[node.name]) {
     // 获取标题
     if (node.name === 'title' && children.length && children[0].type === 'text' && this.options.setTitle) {
       wx.setNavigationBarTitle({
@@ -729,7 +704,7 @@ Parser.prototype.popNode = function () {
   } else if (!config.trustTags[node.name] && !this.xml) {
     // 未知标签转为 span，避免无法显示
     node.name = 'span'
-  } else if (node.name === 'a' || node.name === 'ad') {
+  } else if (node.name === 'a') {
     this.expose()
   } else if (node.name === 'video' || node.name === 'audio') {
     if ((styleObj.height || '').includes('auto')) {
@@ -1053,16 +1028,14 @@ Parser.prototype.onText = function (text) {
   const node = Object.create(null)
   node.type = 'text'
   node.text = decodeEntity(text)
-  if (this.hook(node)) {
-    if (this.textNodes && !this.xml && !this.stack.some(parent => protectedTags[parent.name] || config.ignoreTags[parent.name])) {
-      this.textNodes.push(node)
-    }
-    if (this.options.selectable === 'force' && system.includes('iOS') && !wx.canIUse('rich-text.user-select')) {
-      this.expose()
-    }
-    const siblings = this.stack.length ? this.stack[this.stack.length - 1].children : this.nodes
-    siblings.push(node)
+  if (this.textNodes && !this.xml && !this.stack.some(parent => protectedTags[parent.name] || config.ignoreTags[parent.name])) {
+    this.textNodes.push(node)
   }
+  if (this.options.selectable === 'force' && system.includes('iOS') && !wx.canIUse('rich-text.user-select')) {
+    this.expose()
+  }
+  const siblings = this.stack.length ? this.stack[this.stack.length - 1].children : this.nodes
+  siblings.push(node)
 }
 
 /**

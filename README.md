@@ -4,7 +4,7 @@
 
 **支持按需接入 [Pangu 中英文排版](#pangu-中英文排版)**。组件先解析 Markdown，再给正文加空格。例如 `支持**微信SDK**和HTML` 显示为“支持**微信 SDK**和 HTML”，加粗范围保持不变，链接和代码也保留原文。
 
-[预构建组件](https://github.com/darknessomi/mp-markdown/tree/master/dist/mp-weixin) 默认包含 Markdown 插件。每个实例可以独立选择 Markdown 或 HTML、启用 Pangu 或使用自定义排版函数。Pangu 不随组件打包。
+[预构建组件](https://github.com/darknessomi/mp-markdown/tree/master/dist/mp-weixin) 内置 HTML 和 Markdown 解析器。每个实例可以独立选择解析模式和排版函数。Pangu 不随组件打包。
 
 ## 版本信息
 
@@ -54,7 +54,7 @@ Page({
 <mp-markdown content="{{footer}}" />
 ```
 
-- `use-anchor` 启用标题跳转，例如 `[返回说明](#使用说明)`。
+- 支持 GFM 表格、删除线、围栏代码块和链接。`use-anchor` 启用标题跳转，例如 `[返回说明](#使用说明)`。同名标题依次追加 `-1`、`-2`。
 - `scroll-table` 允许宽表格单独横向滚动。
 - `selectable` 开启长按选择文本。
 - 接收流式 Markdown 时，按批次更新累计的完整文本。单独追加未闭合的代码块或表格会把一段内容拆成多次独立解析。
@@ -178,9 +178,9 @@ Page({
 
 如果外层 `.article` 位于自定义组件内部，可在该组件设置 `options: { addGlobalClass: true }`，或把 `.article` 放到页面上包住整个组件。不同客户端对 `::marker` 的支持可能有差异，上线前请在目标机型确认。
 
-## 自定义组件包
+## 本地开发
 
-以下步骤适用于需要更改内置插件或样式的开发者。使用 Node.js 22.18+，建议使用 Node.js 24。先获取源码，再构建组件。
+本地开发和 CI 统一使用 Node.js 24（至少 24.15.0）。使用 fnm 时，可在项目目录执行 `fnm use` 读取 [`.node-version`](.node-version)。
 
 ```sh
 git clone https://github.com/darknessomi/mp-markdown.git
@@ -189,37 +189,25 @@ npm ci
 npm run build
 ```
 
-编辑 [tools/config.js](https://github.com/darknessomi/mp-markdown/blob/master/tools/config.js) 后重新构建。下面的配置保留 Markdown，启用代码高亮，并调整段落行距。
-
-```js
-module.exports = {
-  plugins: ['markdown', 'highlight'],
-  externStyle: 'p { line-height: 1.8 }',
-  customElements: []
-}
-```
-
-只渲染 HTML 时可将 `plugins` 设为 `[]`，构建结果将不包含 Marked。可选功能见 [插件列表](https://github.com/darknessomi/mp-markdown/blob/master/plugins/README.md)。
-
-## 本地开发
-
 | 命令 | 用途 |
 | --- | --- |
 | `npm run build` | 生成可直接复制的 `dist/mp-weixin`，覆盖旧构建 |
 | `npm run dev` | 生成微信开发者工具示例 `dev/mp-weixin` |
-| `npm run watch` | 监听源码、插件和配置变化，重新生成示例 |
+| `npm run watch` | 监听组件源码、构建脚本和示例内容变化，重新生成示例 |
 | `npm test` | 构建示例和测试专用的 `pangu/shared`，运行组件、排版、解析器和构建测试 |
 | `npm run lint`、`npm run lintcss` | 检查 JavaScript 和 WXSS |
 
 保留 `build:weixin`、`dev:weixin` 和 `watch:weixin` 命令。首次在微信开发者工具中导入 `dev/mp-weixin` 时，选择有权限的 AppID。本地配置不提交，重新构建示例时会保留。
 
-组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。修改源码后重新生成正式包，避免直接编辑 `dist`。升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
+组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。开启 `markdown` 时，组件先用 Marked 转换输入，再由同一个 HTML 解析器生成节点。默认样式位于 [node.wxss](https://github.com/darknessomi/mp-markdown/blob/master/src/miniprogram/node/node.wxss)。修改源码后重新生成正式包，避免直接编辑 `dist`。
+
+升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
 
 ## 致谢
 
-- 感谢 [Jin Yufeng](https://github.com/jin-yufeng) 和 [mp-html](https://github.com/jin-yufeng/mp-html) 的贡献者。本项目沿用了 mp-html 的 HTML 解析器、原生组件和插件体系。
+- 感谢 [Jin Yufeng](https://github.com/jin-yufeng) 和 [mp-html](https://github.com/jin-yufeng/mp-html) 的贡献者。本项目沿用了 mp-html 的 HTML 解析器和原生组件。
 - 感谢 [Marked](https://github.com/markedjs/marked) 提供 Markdown 解析器，以及 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) 提供排版样式参考。
 
 ## 许可证
 
-本项目采用 [MIT 许可证](https://github.com/darknessomi/mp-markdown/blob/master/LICENSE)，保留原项目的版权声明。构建时，组件和已启用插件的许可文本会合并到 [dist/mp-weixin/LICENSE](https://github.com/darknessomi/mp-markdown/blob/master/dist/mp-weixin/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。
+本项目采用 [MIT 许可证](https://github.com/darknessomi/mp-markdown/blob/master/LICENSE)，保留原项目的版权声明。构建时，组件、Marked 和 github-markdown-css 的许可文本会合并到 [dist/mp-weixin/LICENSE](https://github.com/darknessomi/mp-markdown/blob/master/dist/mp-weixin/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。
