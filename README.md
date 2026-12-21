@@ -4,13 +4,13 @@
 
 **支持按需接入 [Pangu 中英文排版](#pangu-中英文排版)**。组件先解析 Markdown，再给正文加空格。例如 `支持**微信SDK**和HTML` 显示为“支持**微信 SDK**和 HTML”，加粗范围保持不变，链接和代码也保留原文。
 
-[预构建组件](https://github.com/darknessomi/mp-markdown/tree/master/dist/mp-weixin) 内置 HTML 和 Markdown 解析器。每个实例可以独立选择解析模式和排版函数。Pangu 不随组件打包。
+[预构建组件](https://github.com/darknessomi/mp-markdown/tree/master/dist) 内置 HTML 和 Markdown 解析器。每个实例可以独立选择解析模式和排版函数。Pangu 不随组件打包。
 
 ## 版本信息
 
 | 项目 | 版本 |
 | --- | --- |
-| 当前版本 · mp-markdown | **0.1.0** |
+| 当前版本 · mp-markdown | **0.1.1** |
 | 上游基线 · [mp-html](https://github.com/jin-yufeng/mp-html/tree/v2.5.3) | 2.5.3 |
 | Markdown 解析器 · [Marked](https://github.com/markedjs/marked/releases/tag/v18.4.2) | 18.4.2 |
 
@@ -32,7 +32,7 @@ npm install mp-markdown
 }
 ```
 
-也可以直接复制整个 `dist/mp-weixin` 到小程序的 `components/mp-markdown` 目录，把注册路径改为 `/components/mp-markdown/index`。两种方式都已包含解析器。
+也可以直接复制整个 `dist` 到小程序的 `components/mp-markdown` 目录，把注册路径改为 `/components/mp-markdown/index`。两种方式都已包含解析器。
 
 ## 基本用法
 
@@ -60,6 +60,19 @@ Page({
 - 接收流式 Markdown 时，按批次更新累计的完整文本。单独追加未闭合的代码块或表格会把一段内容拆成多次独立解析。
 
 完整接口见 [属性](https://github.com/darknessomi/mp-markdown/blob/master/docs/basic/prop.md)、[事件](https://github.com/darknessomi/mp-markdown/blob/master/docs/basic/event.md) 和 [实例方法](https://github.com/darknessomi/mp-markdown/blob/master/docs/advanced/api.md)。
+
+## 单独解析 Markdown
+
+需要 HTML 字符串时，可在小程序或 Node.js 测试中直接使用 `mp-markdown/markdown`。它和组件共用同一版 Marked，无需创建组件实例。
+
+```js
+const { parseMarkdown } = require('mp-markdown/markdown')
+const html = parseMarkdown('**正文**') // '<p><strong>正文</strong></p>\n'
+```
+
+TypeScript 和 ES 模块可写成 `import { parseMarkdown } from 'mp-markdown/markdown'`。直接复制组件时使用 `./components/mp-markdown/markdown`。
+
+`parseMarkdown(source)` 同步返回 HTML，保留输入中的 HTML 标签。标题锚点、节点样式和文本排版由组件在后续渲染时处理。
 
 ## 接管链接点击
 
@@ -191,7 +204,7 @@ npm run build
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm run build` | 生成可直接复制的 `dist/mp-weixin`，覆盖旧构建 |
+| `npm run build` | 生成可直接复制的 `dist`，覆盖旧构建 |
 | `npm run dev` | 生成微信开发者工具示例 `dev/mp-weixin` |
 | `npm run watch` | 监听组件源码、构建脚本和示例内容变化，重新生成示例 |
 | `npm test` | 构建示例和测试专用的 `pangu/shared`，运行组件、排版、解析器和构建测试 |
@@ -199,7 +212,7 @@ npm run build
 
 保留 `build:weixin`、`dev:weixin` 和 `watch:weixin` 命令。首次在微信开发者工具中导入 `dev/mp-weixin` 时，选择有权限的 AppID。本地配置不提交，重新构建示例时会保留。
 
-组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。开启 `markdown` 时，组件先用 Marked 转换输入，再由同一个 HTML 解析器生成节点。默认样式位于 [node.wxss](https://github.com/darknessomi/mp-markdown/blob/master/src/miniprogram/node/node.wxss)。修改源码后重新生成正式包，避免直接编辑 `dist`。
+组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。开启 `markdown` 时，组件先用 Marked 转换输入，再由同一个 HTML 解析器生成节点。默认样式位于 [node.wxss](https://github.com/darknessomi/mp-markdown/blob/master/src/miniprogram/node.wxss)。修改源码后重新生成正式包，避免直接编辑 `dist`。
 
 升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
 
@@ -210,4 +223,4 @@ npm run build
 
 ## 许可证
 
-本项目采用 [MIT 许可证](https://github.com/darknessomi/mp-markdown/blob/master/LICENSE)，保留原项目的版权声明。构建时，组件、Marked 和 github-markdown-css 的许可文本会合并到 [dist/mp-weixin/LICENSE](https://github.com/darknessomi/mp-markdown/blob/master/dist/mp-weixin/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。
+本项目采用 [MIT 许可证](https://github.com/darknessomi/mp-markdown/blob/master/LICENSE)，保留原项目的版权声明。构建时，组件、Marked 和 github-markdown-css 的许可文本会合并到 [dist/LICENSE](https://github.com/darknessomi/mp-markdown/blob/master/dist/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。

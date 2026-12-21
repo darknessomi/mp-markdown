@@ -43,8 +43,8 @@ jobs:
           npm run lintcss
           npm test -- --silent
           npm run build
-          git diff --exit-code -- dist/mp-weixin
-          test -z "$(git ls-files --others --exclude-standard -- dist/mp-weixin)"
+          git diff --exit-code -- dist
+          test -z "$(git ls-files --others --exclude-standard -- dist)"
       - name: Check the npm package
         id: pack
         run: |
@@ -55,7 +55,11 @@ jobs:
           cd "$RUNNER_TEMP/consumer"
           npm install --offline --ignore-scripts --no-audit --no-fund "$archive"
           node -e 'require("mp-markdown/formatter").registerTextFormatter("demo", text => text)'
-          test -s node_modules/mp-markdown/dist/mp-weixin/index.wxml
+          node --input-type=module -e 'import { parseMarkdown } from "mp-markdown/markdown"; import assert from "node:assert/strict"; assert.equal(parseMarkdown("**ok**").trim(), "<p><strong>ok</strong></p>")'
+          test "$(node -p 'require("mp-markdown/package.json").miniprogram')" = dist
+          test -s node_modules/mp-markdown/dist/index.wxml
+          test -s node_modules/mp-markdown/dist/node.wxml
+          test -s node_modules/mp-markdown/markdown.d.ts
           echo "sha256=$(sha256sum "$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

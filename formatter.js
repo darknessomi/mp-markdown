@@ -1,1 +1,1 @@
-module.exports = require('./dist/mp-weixin/formatter')
+module.exports = require('./dist/formatter')

@@ -6,12 +6,12 @@ const CleanCSS = require('clean-css')
 const dev = process.argv.includes('--dev')
 const src = 'src/miniprogram'
 const demo = 'dev/mp-weixin'
-const output = dev ? demo + '/components/mp-markdown' : 'dist/mp-weixin'
+const output = dev ? demo + '/components/mp-markdown' : 'dist'
 const js = { target: 'es2018', charset: 'utf8', minify: !dev, legalComments: 'none' }
 
 function compile (file) {
   const input = path.join(src, file)
-  if (file === 'markdown/index.js') {
+  if (file === 'markdown.js') {
     // Marked 只在构建时从 npm 读取，微信端直接加载自包含的 CommonJS 模块。
     return esbuild.buildSync({
       ...js,
@@ -41,16 +41,15 @@ function compile (file) {
 }
 
 const files = {}
-for (const entry of fs.readdirSync(src, { recursive: true })) {
-  if (!/\.(js|json|wxss|wxml)$/.test(entry)) continue
-  const file = entry.split(path.sep).join('/')
+for (const file of fs.readdirSync(src)) {
+  if (!/\.(js|json|wxss|wxml)$/.test(file)) continue
   files[file] = compile(file)
 }
 // 许可随组件目录分发，运行时代码不引用这个文件。
 const marked = path.dirname(require.resolve('marked/package.json'))
 files.LICENSE = [
   'mp-markdown\n' + fs.readFileSync('LICENSE', 'utf8'),
-  fs.readFileSync(path.join(src, 'markdown/LICENSE'), 'utf8'),
+  fs.readFileSync(path.join(src, 'github-markdown-css.LICENSE'), 'utf8'),
   'marked ' + require('marked/package.json').version + '\n' + fs.readFileSync(path.join(marked, 'LICENSE'), 'utf8')
 ].join('\n')
 
@@ -63,11 +62,10 @@ if (dev) {
   fs.copyFileSync('test/content.js', demo + '/content.js')
 }
 fs.rmSync(output, { force: true, recursive: true })
+fs.mkdirSync(output, { recursive: true })
 let bytes = 0
 for (const [file, content] of Object.entries(files)) {
-  const target = path.join(output, file)
-  fs.mkdirSync(path.dirname(target), { recursive: true })
-  fs.writeFileSync(target, content)
+  fs.writeFileSync(path.join(output, file), content)
   bytes += Buffer.byteLength(content)
 }
 console.log(`${output}  ${(bytes / 1024).toFixed(1)} KiB`)

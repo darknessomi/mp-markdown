@@ -1,23 +1,27 @@
 /** @jest-environment node */
 const fs = require('node:fs')
-const path = require('node:path')
 
 const dir = 'dev/mp-weixin/components/mp-markdown'
-const files = fs.readdirSync(dir, { recursive: true })
-  .filter(file => fs.statSync(path.join(dir, file)).isFile())
-  .map(file => file.split(path.sep).join('/'))
+const files = fs.readdirSync(dir)
 
 test('the component ships only the renderer, formatter, Markdown and license', () => {
   expect(files.sort()).toEqual([
     'LICENSE', 'formatter.js', 'index.js', 'index.json', 'index.wxml', 'index.wxss',
-    'markdown/index.js', 'node/node.js', 'node/node.json', 'node/node.wxml',
-    'node/node.wxss', 'parser.js'
+    'markdown.js', 'node.js', 'node.json', 'node.wxml', 'node.wxss', 'parser.js'
   ])
-  const styles = fs.readFileSync(dir + '/node/node.wxss', 'utf8')
+  const styles = fs.readFileSync(dir + '/node.wxss', 'utf8')
   expect(styles).toContain('.md-table')
   expect(styles).toContain('.md-pre .md-code')
-  const node = JSON.parse(fs.readFileSync(dir + '/node/node.json', 'utf8'))
-  expect(node.usingComponents).toEqual({ node: './node' })
+  for (const name of ['index', 'node']) {
+    const component = JSON.parse(fs.readFileSync(dir + '/' + name + '.json', 'utf8'))
+    expect(component.usingComponents).toEqual({ node: './node' })
+  }
+})
+
+test('the standalone Markdown entry converts text to HTML without a WeChat runtime', () => {
+  const { parseMarkdown } = require('../dev/mp-weixin/components/mp-markdown/markdown')
+  expect(parseMarkdown('## 标题\n\n**正文**')).toBe('<h2>标题</h2>\n<p><strong>正文</strong></p>\n')
+  expect(parseMarkdown('')).toBe('')
 })
 
 test('the component distributes third-party notices separately and needs no npm imports', () => {
