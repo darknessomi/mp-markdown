@@ -10,7 +10,6 @@
 
 | 项目 | 版本 |
 | --- | --- |
-| 当前版本 · mp-markdown | **0.1.1** |
 | 上游基线 · [mp-html](https://github.com/jin-yufeng/mp-html/tree/v2.5.3) | 2.5.3 |
 | Markdown 解析器 · [Marked](https://github.com/markedjs/marked/releases/tag/v18.4.2) | 18.4.2 |
 
