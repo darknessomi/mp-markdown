@@ -1,10 +1,3 @@
-/*!
- * mp-html v2.5.3
- * https://github.com/jin-yufeng/mp-html
- *
- * Released under the MIT license
- * Author: Jin Yufeng
- */
 const Parser = require('./parser')
 const plugins = []
 
@@ -139,21 +132,7 @@ Component({
     for (let i = plugins.length; i--;) {
       this.plugins.push(new plugins[i](this))
     }
-
-    // #ifdef MP-ALIPAY
-    if (this.properties.content) {
-      this.setContent(this.properties.content)
-    }
-    // #endif
   },
-
-  // #ifdef MP-ALIPAY
-  didUpdate (e) {
-    if (e.content !== this.properties.content) {
-      this.setContent(this.properties.content)
-    }
-  },
-  // #endif
 
   detached () {
     // 注销插件
@@ -185,22 +164,14 @@ Component({
      */
     navigateTo (id, offset) {
       return new Promise((resolve, reject) => {
-        if (!this.properties.useAnchor) {
+        if (!this.data.useAnchor) {
           reject(Error('Anchor is disabled'))
           return
         }
         // 跨组件选择器
-        const deep =
-          // #ifdef MP-WEIXIN || MP-QQ || MP-TOUTIAO
-          '>>>'
-        // #endif
-        // #ifdef MP-BAIDU || MP-ALIPAY
-        ' ' // eslint-disable-line
-        // #endif
+        const deep = '>>>'
         const selector = wx.createSelectorQuery()
-          // #ifndef MP-ALIPAY
           .in(this._in ? this._in.page : this)
-          // #endif
           .select((this._in ? this._in.selector : '._root') + (id ? `${deep}#${id}` : '')).boundingClientRect()
         if (this._in) {
           selector.select(this._in.selector).scrollOffset()
@@ -214,7 +185,7 @@ Component({
             reject(Error('Label not found'))
             return
           }
-          const scrollTop = res[1].scrollTop + res[0].top - (res[2] ? res[2].top : 0) + (offset || parseInt(this.properties.useAnchor) || 0)
+          const scrollTop = res[1].scrollTop + res[0].top - (res[2] ? res[2].top : 0) + (offset || parseInt(this.data.useAnchor) || 0)
           if (this._in) {
             // scroll-view 跳转
             this._in.page.setData({
@@ -273,9 +244,7 @@ Component({
     getRect () {
       return new Promise((resolve, reject) => {
         wx.createSelectorQuery()
-          // #ifndef MP-ALIPAY
           .in(this)
-          // #endif
           .select('._root').boundingClientRect().exec(res => res[0] ? resolve(res[0]) : reject(Error('Root label not found')))
       })
     },
@@ -312,7 +281,7 @@ Component({
       this._videos = []
 
       const data = {}
-      const nodes = new Parser(this).parse(content)
+      const nodes = new Parser(this).parse(content, !!append)
       // 尾部追加内容
       if (append) {
         for (let i = this.data.nodes.length, j = nodes.length; j--;) {
@@ -322,24 +291,12 @@ Component({
         data.nodes = nodes
       }
 
-      this.setData(data,
-        // #ifndef MP-TOUTIAO
-        () => {
-          this._hook('onLoad')
-          this.triggerEvent('load')
-        }
-        // #endif
-      )
-
-      // #ifdef MP-TOUTIAO
-      this.selectComponent('#_root', child => {
-        child.root = this
+      this.setData(data, () => {
         this._hook('onLoad')
         this.triggerEvent('load')
       })
-      // #endif
 
-      if (this.properties.lazyLoad || this.imgList._unloadimgs < this.imgList.length / 2) {
+      if (this.data.lazyLoad || this.imgList._unloadimgs < this.imgList.length / 2) {
         // 设置懒加载，每 350ms 获取高度，不变则认为加载完毕
         let height = 0
         const callback = rect => {
@@ -379,18 +336,12 @@ Component({
       }
     },
 
-    // #ifndef MP-TOUTIAO
     /**
      * @description 添加子组件
      * @private
      */
     _add (e) {
-      e
-        // #ifndef MP-ALIPAY
-        .detail
-        // #endif
-        .root = this
+      e.detail.root = this
     }
-    // #endif
   }
 })

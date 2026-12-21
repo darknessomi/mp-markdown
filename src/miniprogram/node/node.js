@@ -5,9 +5,7 @@ Component({
   data: {
     ctrl: {}, // 控制信号
     nodes: [],
-    // #ifdef MP-WEIXIN
     isiOS: (wx.canIUse('getDeviceInfo') ? wx.getDeviceInfo() : wx.getSystemInfoSync()).system.includes('iOS')
-    // #endif
   },
   properties: {
     childs: {
@@ -69,73 +67,12 @@ Component({
   options: {
     addGlobalClass: true
   },
-  // #ifndef MP-TOUTIAO
   attached () {
-    // #ifndef MP-ALIPAY
     this.triggerEvent('add', this, {
       bubbles: true,
       composed: true
     })
-    // #endif
-    // #ifdef MP-ALIPAY
-    this.props.onAdd(this)
-    // #endif
   },
-  // #endif
-  // #ifdef MP-ALIPAY
-  didUpdate (e) {
-    if (e.childs !== this.properties.childs) {
-      const data = {}
-      function diff (a, b, path) {
-        let alen = a.length
-        if (alen === 0 || b.length === 0) {
-          data[path] = b
-          return
-        }
-        // 列表变短，将多余的部分清空
-        while (alen > b.length) {
-          if (Object.keys(a[alen - 1]).length !== 0) {
-            data[path + '[' + (alen - 1) + ']'] = {}
-          }
-          alen -= 1
-        }
-        // 列表变长，插入新增的部分
-        while (alen < b.length) {
-          data[path + '[' + alen + ']'] = b[alen]
-          alen += 1
-        }
-        // 比较现有的部分
-        for (let i = 0; i < Math.min(a.length, b.length); i++) {
-          const keys = new Set(Object.keys(a[i]).concat(Object.keys(b[i])))
-          for (const key of keys) {
-            if (a[i][key] === undefined || b[i][key] === undefined || (typeof b[i][key] !== 'object' && a[i][key] !== b[i][key])) {
-              data[path + '[' + i + ']'] = b[i]
-              break
-            }
-          }
-          if (!((path + '[' + i + ']') in data)) {
-            for (const key of keys) {
-              if (Array.isArray(b[i][key])) {
-                diff(a[i][key], b[i][key], path + '[' + i + '].' + key)
-              } else {
-                for (const subKey of Object.keys(a[i][key]).concat(Object.keys(b[i][key]))) {
-                  if (a[i][key][subKey] !== b[i][key][subKey]) {
-                    data[path + '[' + i + '].' + key] = b[i][key]
-                    break
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      diff(this.data.nodes, this.properties.childs, 'nodes')
-      if (Object.keys(data).length !== 0) {
-        this.setData(data)
-      }
-    }
-  },
-  // #endif
   methods: {
     noop () { },
     /**
@@ -145,7 +82,7 @@ Component({
     getNode (path) {
       try {
         const nums = path.split('_')
-        let node = this.properties.childs[nums[0]]
+        let node = this.data.childs[nums[0]]
         for (let i = 1; i < nums.length; i++) {
           node = node.children[nums[i]]
         }
@@ -172,7 +109,7 @@ Component({
           src: node.src[this.data.ctrl[i] || 0]
         }
       })
-      if (this.root.properties.pauseVideo) {
+      if (this.root.data.pauseVideo) {
         let flag = false
         const id = e.target.id
         for (let i = this.root._videos.length; i--;) {
@@ -185,9 +122,7 @@ Component({
         // 将自己加入列表
         if (!flag) {
           const ctx = wx.createVideoContext(id
-            // #ifndef MP-BAIDU
             , this
-            // #endif
           )
           ctx.id = id
           if (this.root.playbackRate) {
@@ -224,23 +159,11 @@ Component({
       if (node.a) return this.linkTap(node.a)
       if (node.attrs.ignore) return
       this.root.triggerEvent('imgtap', node.attrs)
-      if (this.root.properties.previewImg) {
-        const current =
-          // #ifndef MP-ALIPAY
-          this.root.imgList[node.i]
-        // #endif
-        // #ifdef MP-ALIPAY
-        node.i // eslint-disable-line
-        // #endif
+      if (this.root.data.previewImg) {
+        const current = this.root.imgList[node.i]
         // 自动预览图片
         wx.previewImage({
-          // #ifdef MP-WEIXIN
-          showmenu: this.root.properties.showImgMenu,
-          // #endif
-          // #ifdef MP-ALIPAY
-          enablesavephoto: this.root.properties.showImgMenu,
-          enableShowPhotoDownload: this.root.properties.showImgMenu,
-          // #endif
+          showmenu: this.root.data.showImgMenu,
           current,
           urls: this.root.imgList
         })
@@ -257,15 +180,11 @@ Component({
       let val
       if (!node.w) {
         val = e.detail.width
-      } else if ((this.properties.opts[1] && !this.data.ctrl[i]) || this.data.ctrl[i] === -1) {
+      } else if ((this.data.opts[1] && !this.data.ctrl[i]) || this.data.ctrl[i] === -1) {
         // 加载完毕，取消加载中占位图
         val = 1
       }
-      if (val
-        // #ifdef MP-TOUTIAO
-        && val !== this.data.ctrl[i] // eslint-disable-line
-        // #endif
-      ) {
+      if (val) {
         this.setData({
           ['ctrl.' + i]: val
         })
@@ -277,7 +196,7 @@ Component({
      * @description 检查是否所有图片加载完毕
      */
     checkReady () {
-      if (!this.root.properties.lazyLoad) {
+      if (!this.root.data.lazyLoad) {
         this.root.imgList._unloadimgs -= 1
         if (!this.root.imgList._unloadimgs) {
           setTimeout(() => {
@@ -308,7 +227,7 @@ Component({
           this.root.navigateTo(href.substring(1)).catch(() => { })
         } else if (href.split('?')[0].includes('://')) {
           // 复制外部链接
-          if (this.root.properties.copyLink) {
+          if (this.root.data.copyLink) {
             wx.setClipboardData({
               data: href,
               success: () =>
@@ -352,7 +271,7 @@ Component({
         }
       } else if (node.name === 'img') {
         // 显示错误占位图
-        if (this.properties.opts[2]) {
+        if (this.data.opts[2]) {
           this.setData({
             ['ctrl.' + i]: -1
           })

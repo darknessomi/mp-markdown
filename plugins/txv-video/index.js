@@ -6,7 +6,6 @@ const TxvVideo = function (vm) {
   this.vm = vm
 }
 
-// #ifdef MP-WEIXIN || MP-QQ
 try {
   const TxvContext = requirePlugin('tencentvideo')
 
@@ -40,7 +39,5 @@ TxvVideo.prototype.onParse = function (node, parser) {
     }
   }
 }
-
-// #endif
 
 module.exports = TxvVideo

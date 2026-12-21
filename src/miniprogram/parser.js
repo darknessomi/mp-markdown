@@ -70,18 +70,14 @@ const config = {
 }
 const tagSelector = {}
 let windowWidth, system
-// #ifdef MP-WEIXIN
 if (wx.canIUse('getWindowInfo')) {
   windowWidth = wx.getWindowInfo().windowWidth
   system = wx.getDeviceInfo().system
 } else {
-// #endif
   const systemInfo = wx.getSystemInfoSync()
   windowWidth = systemInfo.windowWidth
-  // #ifdef MP-WEIXIN
   system = systemInfo.system
 }
-// #endif
 const blankChar = makeMap(' ,\r,\n,\t,\f')
 let idIndex = 0
 
@@ -156,7 +152,7 @@ function mergeNodes (nodes) {
  * @param {Object} vm 组件实例
  */
 function Parser (vm) {
-  this.options = vm.properties || {}
+  this.options = vm.data || {}
   this.tagStyle = Object.assign({}, config.tagStyle, this.options.tagStyle)
   this.imgList = vm.imgList || []
   this.imgList._unloadimgs = 0
@@ -170,12 +166,14 @@ function Parser (vm) {
 /**
  * @description 执行解析
  * @param {String} content 要解析的文本
+ * @param {Boolean} append 是否在原有内容后追加
  */
-Parser.prototype.parse = function (content) {
+Parser.prototype.parse = function (content, append) {
   // 插件处理
   for (let i = this.plugins.length; i--;) {
     if (this.plugins[i].onUpdate) {
-      content = this.plugins[i].onUpdate(content, config) || content
+      const updated = this.plugins[i].onUpdate(content, config, append)
+      if (typeof updated === 'string') content = updated
     }
   }
 
@@ -476,7 +474,6 @@ Parser.prototype.onOpenTag = function (selfClose) {
           }
           node.i = this.imgList.length
           let src = attrs['original-src'] || attrs.src
-          // #ifndef MP-ALIPAY
           if (this.imgList.includes(src)) {
             // 如果有重复的链接则对域名进行随机大小写变换避免预览时错位
             let i = src.indexOf('://')
@@ -491,7 +488,6 @@ Parser.prototype.onOpenTag = function (selfClose) {
               src = newSrc
             }
           }
-          // #endif
           this.imgList.push(src)
           if (!node.t) {
             this.imgList._unloadimgs += 1
@@ -535,11 +531,6 @@ Parser.prototype.onOpenTag = function (selfClose) {
       }
     }
     attrs.style = attrs.style.substr(1) || undefined
-    // #ifdef MP-BAIDU
-    if (!attrs.style) {
-      delete attrs.style
-    }
-    // #endif
   } else {
     if ((node.name === 'pre' || ((attrs.style || '').includes('white-space') && attrs.style.includes('pre'))) && this.pre !== 2) {
       this.pre = node.pre = 1
@@ -1000,9 +991,7 @@ Parser.prototype.popNode = function () {
 
   // flex 布局时部分样式需要提取到 rich-text 外层
   const flex = parent && ((parent.attrs.style || '').includes('flex') || (parent.attrs.style || '').includes('grid')) && !node.c
-    // #ifdef MP-WEIXIN || MP-QQ
     && !(styleObj.display || '').includes('inline') // eslint-disable-line
-  // #endif
   if (flex) {
     node.f = ';max-width:100%'
   }
@@ -1025,11 +1014,6 @@ Parser.prototype.popNode = function () {
     }
   }
   attrs.style = attrs.style.substr(1) || undefined
-  // #ifdef MP-BAIDU
-  if (!attrs.style) {
-    delete attrs.style
-  }
-  // #endif
 }
 
 /**
@@ -1061,11 +1045,9 @@ Parser.prototype.onText = function (text) {
   node.type = 'text'
   node.text = decodeEntity(text)
   if (this.hook(node)) {
-    // #ifdef MP-WEIXIN
     if (this.options.selectable === 'force' && system.includes('iOS') && !wx.canIUse('rich-text.user-select')) {
       this.expose()
     }
-    // #endif
     const siblings = this.stack.length ? this.stack[this.stack.length - 1].children : this.nodes
     siblings.push(node)
   }

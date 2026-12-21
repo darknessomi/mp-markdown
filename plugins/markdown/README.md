@@ -1,17 +1,11 @@
-# markdown
-功能：渲染 *markdown*  
-大小：*≈37KB*  
-支持平台：  
+# Markdown
 
-| 微信小程序 | QQ 小程序 | 百度小程序 | 支付宝小程序 | 头条小程序 | uni-app |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| √ | √ | √ | √ | √ | √ |
+默认构建使用 [Marked](https://github.com/markedjs/marked) 18.4.2，版本锁定在 [package.json](../../package.json)。构建时将解析器打包为微信可用的 CommonJS 模块，业务项目无需安装 Marked。
 
-说明：  
-引入本插件后，会给组件添加一个 *markdown* 属性，将该属性设置为 *true* 后，即可通过 *content* 属性或 *setContent* 方法设置 *markdown* 内容即可  
+```xml
+<mp-markdown markdown use-anchor scroll-table content="{{text}}" />
+```
 
-若开启 *use-anchor* 属性，所有标题 `*# xxx*` 都会被设置为锚点，通过链接 `[xxx](#xxx)` 可以直接跳转  
+设置 `markdown` 后，`content` 和 `setContent()` 都会解析 Markdown。支持 GFM 表格、删除线、围栏代码块和链接。开启 `use-anchor` 后，可用 `[跳转](#标题)` 跳到 `## 标题`，同名标题依次追加 `-1`、`-2`。
 
-> 本插件通过 [marked](https://github.com/markedjs/marked) 解析 *markdown* 文本，部分 *css* 摘选自 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)  
-
-> 本插件可以和 *highlight* 插件共用，实现 *markdown* 中代码块的高亮效果  
+默认样式参考 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)。可在 `tools/config.js` 的 `externStyle` 中使用 `.md-p`、`.md-table`、`.md-blockquote`、`.md-pre` 和 `.md-code` 等类名。需要语法高亮时一并启用 [highlight](../highlight/README.md)。

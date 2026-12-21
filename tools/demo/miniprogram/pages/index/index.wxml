@@ -1,3 +1,5 @@
-<mp-html container-style="padding:20px" content="{{html}}" domain="https://mp-html.oss-cn-hangzhou.aliyuncs.com" lazy-load scroll-table selectable use-anchor tag-style="{{tagStyle}}" bindload="load" bindready="ready" bindimgtap="imgtap" bindlinktap="linktap">
+<mp-markdown id="markdown" markdown use-anchor scroll-table container-style="padding: 0 20px 16px" content="{{markdown}}" bindready="ready" bindlinktap="linktap" />
+<button bindtap="toggleHtml">{{showHtml ? '收起' : '展开'}} HTML 示例</button>
+<mp-markdown wx:if="{{showHtml}}" container-style="padding:20px" content="{{html}}" domain="https://mp-html.oss-cn-hangzhou.aliyuncs.com" lazy-load scroll-table selectable use-anchor tag-style="{{tagStyle}}" bindload="load" bindready="ready" bindimgtap="imgtap" bindlinktap="linktap">
   加载中...
-</mp-html>
+</mp-markdown>

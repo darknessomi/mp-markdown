@@ -1,15 +1,12 @@
 /**
  * @fileoverview style 插件
  */
-// #ifndef APP-PLUS-NVUE
 const Parser = require('./parser')
-// #endif
 
 function Style () {
   this.styles = []
 }
 
-// #ifndef APP-PLUS-NVUE
 Style.prototype.onParse = function (node, vm) {
   // 获取样式
   if (node.name === 'style' && node.children.length && node.children[0].type === 'text') {
@@ -124,6 +121,5 @@ function match (node, keys) {
 
   return matchItem(keys)
 }
-// #endif
 
 module.exports = Style

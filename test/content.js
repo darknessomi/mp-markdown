@@ -23,7 +23,7 @@ module.exports = `<title>富文本示例</title>
         </tr>
         <tr style="background-color: #f6f8fa;">
           <td align="center">内容 3</td>
-          <td align="center"><a>链接</a></td>    
+          <td align="center"><a>链接</a></td>
         </tr>
         <tr>
           <td align="center">内容 5</td>
@@ -134,7 +134,7 @@ module.exports = `<title>富文本示例</title>
           </li>
         </ul>
       </li>
-    </ul>    
+    </ul>
   </section>
   <section style="text-align: center; margin: 0px auto; margin-top: 2em">
     <section style="border-radius: 4px; border: 1px solid #757576; display: inline-block; padding: 5px 20px;">
@@ -176,7 +176,7 @@ module.exports = `<title>富文本示例</title>
     <div style="font-size: 12px; color: gray; margin-top: 5px;">锚点链接，将滚动到对应位置</div>
   </section>
   <section style="margin-top: 1.5em; text-align: center;">
-    <a href="https://github.com/jin-yufeng/mp-html">外部链接</a>
+    <a href="https://github.com/darknessomi/mp-markdown">外部链接</a>
     <div style="font-size: 12px; color: gray; margin-top: 5px;">外部链接，将复制链接</div>
   </section>
   <section style="margin-top: 1.5em; text-align: center;">

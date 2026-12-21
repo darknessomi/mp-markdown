@@ -1,42 +1,14 @@
-const fs = require('fs')
-const path = require('path')
-const vm = require('vm')
-
-const root = path.resolve(__dirname, '..')
-const platform = {
+global.wx = {
   canIUse: () => true,
   getWindowInfo: () => ({ windowWidth: 375 }),
   getDeviceInfo: () => ({ system: 'fixture' })
 }
 
-// Execute the source modules without building or loading a platform runtime.
-function loadSource (file, imports = {}) {
-  const filename = path.join(root, file)
-  const source = fs.readFileSync(filename, 'utf8').replace('export default Parser', 'module.exports = Parser')
-  const module = { exports: {} }
-  vm.runInNewContext(source, {
-    module,
-    exports: module.exports,
-    require: id => {
-      if (!(id in imports)) throw Error('Unexpected import: ' + id)
-      return imports[id]
-    },
-    wx: platform,
-    uni: platform,
-    setTimeout
-  }, { filename })
-  return module.exports
-}
+const Parser = require('../src/miniprogram/parser')
 
-const parsers = [
-  ['miniprogram', 'src/miniprogram/parser.js'],
-  ['uni-app', 'src/uni-app/components/mp-html/parser.js']
-]
-
-describe.each(parsers)('%s numeric entities', (name, file) => {
-  const Parser = loadSource(file)
+describe('numeric entities', () => {
   function parse (html) {
-    return new Parser({ properties: {}, tagStyle: {}, nodes: [] }).parse(html)
+    return new Parser({ data: {} }).parse(html)
   }
   test.each([
     ['decimal emoji', '&#128512;', '😀'],

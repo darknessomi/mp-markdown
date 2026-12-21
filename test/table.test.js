@@ -8,11 +8,11 @@ const fs = require('fs')
 wx.getWindowInfo = () => ({ windowWidth: 375 })
 wx.getDeviceInfo = () => ({ system: 'iOS 17' })
 
-const Parser = require('../dev/mp-weixin/components/mp-html/parser')
-const mpHtml = simulate.load(path.resolve(__dirname, '../dev/mp-weixin/components/mp-html/index'), 'mp-html')
+const Parser = require('../dev/mp-weixin/components/mp-markdown/parser')
+const mpMarkdown = simulate.load(path.resolve(__dirname, '../dev/mp-weixin/components/mp-markdown/index'), 'mp-markdown')
 
 function parse (html) {
-  return new Parser({ properties: {} }).parse(html)[0]
+  return new Parser({ data: {} }).parse(html)[0]
 }
 
 function declaration (node, name) {
@@ -56,7 +56,7 @@ test('ordinary table does not receive an extra grid content container', () => {
 })
 
 test('link inside grid content still emits linktap', async () => {
-  const comp = simulate.render(mpHtml)
+  const comp = simulate.render(mpMarkdown)
   comp.instance.setContent(fs.readFileSync(path.join(__dirname, 'fixtures/grid-table-inline.html'), 'utf8'))
   await simulate.sleep(50)
   const root = comp.querySelector('#_root')

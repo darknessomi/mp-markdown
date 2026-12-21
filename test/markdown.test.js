@@ -1,0 +1,59 @@
+const path = require('node:path')
+const simulate = require('miniprogram-simulate')
+
+wx.getWindowInfo = () => ({ windowWidth: 375 })
+wx.getDeviceInfo = () => ({ system: 'iOS' })
+
+const component = simulate.load(path.resolve(__dirname, '../dev/mp-weixin/components/mp-markdown/index'), 'mp-markdown')
+
+function render (source, props = {}) {
+  const comp = simulate.render(component, { markdown: true, ...props })
+  comp.instance.setContent(source)
+  return comp.instance
+}
+
+test('Markdown is opt-in and raw HTML keeps its own classes', () => {
+  const html = simulate.render(component).instance
+  html.setContent('<p class="custom">**原文**</p>')
+  expect(html.data.nodes[0].attrs.class).toBe('custom')
+  expect(html.getText().trim()).toBe('**原文**')
+})
+
+test('Chinese punctuation does not add invisible characters or change code', () => {
+  const vm = render('**测试**，成功\n\n`**代码**，`\n\n```js\n**代码**，\n```')
+  const [paragraph, inline, block] = vm.data.nodes
+  expect(paragraph.children[0].name).toBe('strong')
+  expect(paragraph.children[1].text).toBe('，成功')
+  expect(inline.children[0].children[0].text).toBe('**代码**，')
+  expect(block.children[0].attrs.class).toContain('language-js')
+  expect(block.children[0].children[0].text).toBe('**代码**，\n')
+})
+
+test('GFM tables, strikethrough, and links use native component nodes', () => {
+  const vm = render('| 列 |\n| --- |\n| 内容 |\n\n~~旧~~ [链接](https://example.org)')
+  const [table, paragraph] = vm.data.nodes
+  expect(table.name).toBe('table')
+  expect(table.attrs.class).toContain('md-table')
+  expect(paragraph.children[0].name).toBe('del')
+  expect(paragraph.children[2].attrs.href).toBe('https://example.org')
+})
+
+test('heading links support Chinese, duplicate names, appending, and replacing content', () => {
+  const vm = render('# **标题**\n\n[跳转](#标题)\n\n## Hello World', { useAnchor: true })
+  const [heading, link, english] = vm.data.nodes
+  const target = decodeURIComponent(link.children[0].attrs.href.slice(1))
+  expect(vm._ids[target]).toBe(heading.attrs.id)
+  expect(heading.attrs.id).toMatch(/^md-anchor-\d+$/)
+  expect(english.attrs.id).toBe('hello-world')
+  vm.setContent('## 标题', true)
+  expect(vm._ids['标题-1']).toBe(vm.data.nodes[3].attrs.id)
+  expect(vm._ids['标题-1']).not.toBe(heading.attrs.id)
+  vm.setContent('## 新标题')
+  expect(Object.keys(vm._ids)).toEqual(['新标题'])
+})
+
+test('whitespace-only Markdown clears the previous render', () => {
+  const vm = render('文字')
+  vm.setContent('  \n')
+  expect(vm.data.nodes).toHaveLength(0)
+})

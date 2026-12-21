@@ -5,7 +5,7 @@ const path = require('path')
 const simulate = require('miniprogram-simulate')
 
 const html = require('./content') // 测试 html
-const dist = '../dev/mp-weixin/components/mp-html/index' // 组件目录
+const dist = '../dev/mp-weixin/components/mp-markdown/index' // 组件目录
 
 // 新 api 模拟
 wx.getWindowInfo = function () {
@@ -18,7 +18,7 @@ wx.getDeviceInfo = function () {
     system: 'iOS 10.0.1'
   }
 }
-const mpHtml = simulate.load(path.resolve(__dirname, dist), 'mp-html')
+const mpMarkdown = simulate.load(path.resolve(__dirname, dist), 'mp-markdown')
 
 // 渲染测试
 test('render', async () => {
@@ -34,10 +34,10 @@ test('render', async () => {
     },
     template:
       `<scroll-view id="scroll" style="height:100px" scroll-y scroll-top="{{top}}">
-  <mp-html id="article" container-style="{{containerStyle}}" content="{{html}}" domain="https://mp-html.oss-cn-hangzhou.aliyuncs.com" copy-link="{{copyLink}}" loading-img="xxx" error-img="xxx" lazy-load="{{lazyLoad}}" pause-video="{{pauseVideo}}" preview-img="{{previewImg}}" scroll-table use-anchor="{{useAnchor}}">加载中...</mp-html>
+  <mp-markdown id="article" container-style="{{containerStyle}}" content="{{html}}" domain="https://mp-html.oss-cn-hangzhou.aliyuncs.com" copy-link="{{copyLink}}" loading-img="xxx" error-img="xxx" lazy-load="{{lazyLoad}}" pause-video="{{pauseVideo}}" preview-img="{{previewImg}}" scroll-table use-anchor="{{useAnchor}}">加载中...</mp-markdown>
 </scroll-view>`,
     usingComponents: {
-      'mp-html': mpHtml
+      'mp-markdown': mpMarkdown
     }
   })
   const page = simulate.render(id)
@@ -49,7 +49,7 @@ test('render', async () => {
   await simulate.sleep(1000)
 
   const comp = page.querySelector('#article')
-  expect(comp.dom.tagName).toBe('MP-HTML')
+  expect(comp.dom.tagName).toBe('MP-MARKDOWN')
 
   await simulate.sleep(50)
 
@@ -210,7 +210,7 @@ test('event', async () => {
     }, 0)
   }
 
-  const comp = simulate.render(mpHtml)
+  const comp = simulate.render(mpMarkdown)
   comp.setData({
     selectable: 'force',
     loadingImg: 'xxx'
@@ -221,7 +221,7 @@ test('event', async () => {
     `<img src="xxx">
 <img src="yyy" width="100" height="50" ignore>
 <a href="#aaa"><img src="xxx"></a>
-<a href="https://github.com/jin-yufeng/mp-html">链接2</a>
+<a href="https://github.com/darknessomi/mp-markdown">链接2</a>
 <a href="pages/test/test">链接3</a>
 <video src="xxx"></video>
 <video>
