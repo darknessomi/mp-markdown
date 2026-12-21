@@ -4,6 +4,14 @@
 
 [预构建组件](dist/mp-weixin) 默认包含 Markdown 插件。页面可同时显示两种格式的内容，按组件实例选择解析方式。
 
+## 版本信息
+
+| 项目 | 版本 |
+| --- | --- |
+| 当前版本 · mp-markdown | **0.1.0** |
+| 上游基线 · [mp-html](https://github.com/jin-yufeng/mp-html/tree/v2.5.3) | 2.5.3 |
+| Markdown 解析器 · [Marked](https://github.com/markedjs/marked/releases/tag/v18.4.2) | 18.4.2 |
+
 ## 直接使用
 
 把 `dist/mp-weixin` 整个目录复制到小程序源码目录下，改名为 `components/mp-markdown`。组件已包含解析器，无需在小程序内安装 npm 依赖。
@@ -80,7 +88,7 @@ module.exports = {
 
 ## 致谢
 
-- 感谢 [Jin Yufeng](https://github.com/jin-yufeng) 和 [mp-html](https://github.com/jin-yufeng/mp-html) 的贡献者。本项目基于 mp-html v2.5.3 的 HTML 解析器、原生组件和插件体系开发，后续专注于微信小程序的 Markdown 渲染。
+- 感谢 [Jin Yufeng](https://github.com/jin-yufeng) 和 [mp-html](https://github.com/jin-yufeng/mp-html) 的贡献者。本项目沿用了 mp-html 的 HTML 解析器、原生组件和插件体系。
 - 感谢 [Marked](https://github.com/markedjs/marked) 提供 Markdown 解析器，以及 [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) 提供排版样式参考。
 
 ## 许可证
