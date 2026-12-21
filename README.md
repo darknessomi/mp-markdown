@@ -213,7 +213,9 @@ npm run build
 
 组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。开启 `markdown` 时，组件先用 Marked 转换输入，再由同一个 HTML 解析器生成节点。默认样式位于 [node.wxss](https://github.com/darknessomi/mp-markdown/blob/master/src/miniprogram/node.wxss)。修改源码后重新生成正式包，避免直接编辑 `dist`。
 
-升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
+微信开发者工具可保持增强编译。构建时，[`tools/marked-compat.js`](tools/marked-compat.js) 只处理 Marked 拼接正则时用到的 Unicode 标点、符号和命名反向引用，避免行内代码或 Emoji 周围的加粗、斜体失效。其余语法仍由开发者工具处理。
+
+升级 Marked 时更新 `package.json` 和锁文件，核对正则规则，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 `Array.prototype.at` 或 `Object.hasOwn` 等 API。
 
 ## 致谢
 

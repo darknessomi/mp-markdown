@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const esbuild = require('esbuild')
 const CleanCSS = require('clean-css')
+const markedCompat = require('./marked-compat')
 
 const dev = process.argv.includes('--dev')
 const src = 'src/miniprogram'
@@ -13,13 +14,14 @@ function compile (file) {
   const input = path.join(src, file)
   if (file === 'markdown.js') {
     // Marked 只在构建时从 npm 读取，微信端直接加载自包含的 CommonJS 模块。
-    return esbuild.buildSync({
+    const bundle = esbuild.buildSync({
       ...js,
       entryPoints: [input],
       bundle: true,
       format: 'cjs',
       write: false
     }).outputFiles[0].text
+    return markedCompat(bundle)
   }
   const source = fs.readFileSync(input, 'utf8')
   if (dev) return source

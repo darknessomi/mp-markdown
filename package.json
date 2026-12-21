@@ -1,6 +1,6 @@
 {
   "name": "mp-markdown",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "原生微信小程序 Markdown 与 HTML 富文本组件，支持按需接入 Pangu 中英文排版",
   "miniprogram": "dist",
   "exports": {
@@ -73,6 +73,10 @@
     "watchman": false
   },
   "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@babel/plugin-transform-named-capturing-groups-regex": "7.29.17",
+    "@babel/plugin-transform-unicode-property-regex": "7.29.17",
+    "@babel/plugin-transform-unicode-regex": "7.29.17",
     "clean-css": "^5.3.3",
     "esbuild": "0.28.2",
     "jest": "^30.5.2",
@@ -80,6 +84,7 @@
     "marked": "18.4.2",
     "miniprogram-simulate": "^1.7.0",
     "pangu": "11.0.0",
+    "regexpu-core": "6.5.4",
     "standard": "^17.1.2",
     "stylelint": "^18.2.0",
     "stylelint-config-recess-order": "^7.10.2",
