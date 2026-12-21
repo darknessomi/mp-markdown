@@ -1,6 +1,6 @@
 # mp-markdown
 
-原生微信小程序 Markdown 与 HTML 富文本组件。支持表格横向滚动、中文标题锚点、图片预览和代码块，可从 [npm](https://www.npmjs.com/package/@darknessomi/mp-markdown) 安装或直接复制使用。
+原生微信小程序 Markdown 与 HTML 富文本组件。支持表格横向滚动、中文标题锚点、图片预览和代码块，可从 [npm](https://www.npmjs.com/package/mp-markdown) 安装或直接复制使用。
 
 **支持按需接入 [Pangu 中英文排版](#pangu-中英文排版)**。组件先解析 Markdown，再给正文加空格。例如 `支持**微信SDK**和HTML` 显示为“支持**微信 SDK**和 HTML”，加粗范围保持不变，链接和代码也保留原文。
 
@@ -19,7 +19,7 @@
 在小程序的 `package.json` 所在目录安装组件，然后在微信开发者工具中选择「工具 → 构建 npm」。
 
 ```sh
-npm install @darknessomi/mp-markdown
+npm install mp-markdown
 ```
 
 在页面 JSON 或 `app.json` 的 `usingComponents` 中注册组件。已有项目可以继续用 `mp-html` 作为注册名，保留原有 WXML 标签。
@@ -27,7 +27,7 @@ npm install @darknessomi/mp-markdown
 ```json
 {
   "usingComponents": {
-    "mp-markdown": "@darknessomi/mp-markdown"
+    "mp-markdown": "mp-markdown"
   }
 }
 ```
@@ -105,7 +105,7 @@ npx esbuild pangu/shared --bundle --platform=neutral --format=cjs --target=es201
 在 `app.js` 顶层、首次渲染前注册。直接复制组件时，将第一行的模块路径改为 `./components/mp-markdown/formatter`。
 
 ```js
-const { registerTextFormatter } = require('@darknessomi/mp-markdown/formatter')
+const { registerTextFormatter } = require('mp-markdown/formatter')
 const pangu = require('./vendor/pangu').default
 
 registerTextFormatter('pangu', text => pangu.spaceText(text))
@@ -123,7 +123,7 @@ registerTextFormatter('pangu', text => pangu.spaceText(text))
 也可以注册自己的同步函数，无需安装 Pangu。下面的示例把正文中的 `github` 统一写成 `GitHub`。可同时注册多个函数，每个组件按名称选择一个。
 
 ```js
-const { registerTextFormatter } = require('@darknessomi/mp-markdown/formatter')
+const { registerTextFormatter } = require('mp-markdown/formatter')
 
 registerTextFormatter('brand', text => text.replace(/\bgithub\b/gi, 'GitHub'))
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "@darknessomi/mp-markdown",
+  "name": "mp-markdown",
   "version": "0.1.0",
   "description": "原生微信小程序 Markdown 与 HTML 富文本组件，支持按需接入 Pangu 中英文排版",
   "miniprogram": "dist/mp-weixin",
