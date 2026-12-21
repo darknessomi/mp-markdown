@@ -180,7 +180,7 @@ Page({
 
 ## 本地开发
 
-本地开发和 CI 统一使用 Node.js 24（至少 24.15.0）。使用 fnm 时，可在项目目录执行 `fnm use` 读取 [`.node-version`](.node-version)。
+本地开发和 CI 统一使用 Node.js 24（至少 24.15.0）。在项目目录执行 `nvm use` 或 `fnm use`，即可按 [`.nvmrc`](https://github.com/darknessomi/mp-markdown/blob/master/.nvmrc) 选择 Node.js 版本。
 
 ```sh
 git clone https://github.com/darknessomi/mp-markdown.git
