@@ -221,6 +221,7 @@ Component({
       this.root.triggerEvent('linktap', Object.assign({
         innerText: this.root.getText(node.children || []) // 链接内的文本内容
       }, attrs))
+      if (this.root.data.linkMode === 'event') return
       if (href) {
         if (href[0] === '#') {
           // 跳转锚点

@@ -1,8 +1,10 @@
 # mp-markdown
 
-原生微信小程序富文本组件，支持 Markdown 和 HTML。可直接复制到微信小程序中使用，支持表格横向滚动、中文标题锚点、图片预览和代码块。
+原生微信小程序 Markdown 与 HTML 富文本组件。支持表格横向滚动、中文标题锚点、图片预览和代码块，可从 [npm](https://www.npmjs.com/package/@darknessomi/mp-markdown) 安装或直接复制使用。
 
-[预构建组件](dist/mp-weixin) 默认包含 Markdown 插件。页面可同时显示两种格式的内容，按组件实例选择解析方式。
+**支持按需接入 [Pangu 中英文排版](#pangu-中英文排版)**。组件先解析 Markdown，再给正文加空格。例如 `支持**微信SDK**和HTML` 显示为“支持**微信 SDK**和 HTML”，加粗范围保持不变，链接和代码也保留原文。
+
+[预构建组件](https://github.com/darknessomi/mp-markdown/tree/master/dist/mp-weixin) 默认包含 Markdown 插件。每个实例可以独立选择 Markdown 或 HTML、启用 Pangu 或使用自定义排版函数。Pangu 不随组件打包。
 
 ## 版本信息
 
@@ -12,19 +14,27 @@
 | 上游基线 · [mp-html](https://github.com/jin-yufeng/mp-html/tree/v2.5.3) | 2.5.3 |
 | Markdown 解析器 · [Marked](https://github.com/markedjs/marked/releases/tag/v18.4.2) | 18.4.2 |
 
-## 直接使用
+## 安装与注册
 
-把 `dist/mp-weixin` 整个目录复制到小程序源码目录下，改名为 `components/mp-markdown`。组件已包含解析器，无需在小程序内安装 npm 依赖。
+在小程序的 `package.json` 所在目录安装组件，然后在微信开发者工具中选择「工具 → 构建 npm」。
+
+```sh
+npm install @darknessomi/mp-markdown
+```
 
 在页面 JSON 或 `app.json` 的 `usingComponents` 中注册组件。已有项目可以继续用 `mp-html` 作为注册名，保留原有 WXML 标签。
 
 ```json
 {
   "usingComponents": {
-    "mp-markdown": "/components/mp-markdown/index"
+    "mp-markdown": "@darknessomi/mp-markdown"
   }
 }
 ```
+
+也可以直接复制整个 `dist/mp-weixin` 到小程序的 `components/mp-markdown` 目录，把注册路径改为 `/components/mp-markdown/index`。两种方式都已包含解析器。
+
+## 基本用法
 
 在页面 JS 中准备内容。
 
@@ -49,18 +59,137 @@ Page({
 - `selectable` 开启长按选择文本。
 - 接收流式 Markdown 时，按批次更新累计的完整文本。单独追加未闭合的代码块或表格会把一段内容拆成多次独立解析。
 
-完整接口见 [属性](docs/basic/prop.md)、[事件](docs/basic/event.md) 和 [实例方法](docs/advanced/api.md)。
+完整接口见 [属性](https://github.com/darknessomi/mp-markdown/blob/master/docs/basic/prop.md)、[事件](https://github.com/darknessomi/mp-markdown/blob/master/docs/basic/event.md) 和 [实例方法](https://github.com/darknessomi/mp-markdown/blob/master/docs/advanced/api.md)。
+
+## 接管链接点击
+
+默认的 `link-mode="default"` 会先触发 `linktap`，再执行页面跳转、锚点跳转或外链复制。若只想关闭外链复制，设置 `copy-link="{{false}}"` 即可。
+
+业务自行处理链接时，设置 `link-mode="event"`。Markdown 和 HTML 链接都只触发 `linktap`，即使开启 `copy-link` 或 `use-anchor` 也不会自动复制或跳转。
+
+```xml
+<mp-markdown markdown link-mode="event" content="{{article}}" bind:linktap="onLink" />
+```
+
+```js
+Page({
+  data: { article: '[查看详情](/pages/detail/index)' },
+  onLink ({ detail }) {
+    const { href, innerText } = detail
+    console.log(innerText, href)
+    if (href === '/pages/detail/index') wx.navigateTo({ url: href })
+  }
+})
+```
+
+## Pangu 中英文排版
+
+正文中的中文、英文和数字可以自动留出间距。排版默认关闭，按实例启用。
+
+| Markdown 输入 | 启用 Pangu 后的显示效果 |
+| --- | --- |
+| `微信小程序支持Markdown和HTML` | 微信小程序支持 Markdown 和 HTML |
+| `建议**每3个月**更新SDK` | 建议**每 3 个月**更新 SDK |
+| `[版本V2](/pages/detail/index)` | 链接文字仍为“版本V2”，跳转地址不变 |
+| ``调用 `wx.request` 获取JSON`` | 调用 `wx.request` 获取 JSON |
+
+### 接入 Pangu 11
+
+在小程序项目中安装 [Pangu](https://github.com/vinta/pangu.js)，用 esbuild 把纯文本入口 `pangu/shared` 编译为微信可加载的 CommonJS 文件。首次安装或升级 Pangu 后执行以下命令。
+
+```sh
+npm install -D pangu@11 esbuild
+npx esbuild pangu/shared --bundle --platform=neutral --format=cjs --target=es2018 --outfile=vendor/pangu.js
+```
+
+在 `app.js` 顶层、首次渲染前注册。直接复制组件时，将第一行的模块路径改为 `./components/mp-markdown/formatter`。
+
+```js
+const { registerTextFormatter } = require('@darknessomi/mp-markdown/formatter')
+const pangu = require('./vendor/pangu').default
+
+registerTextFormatter('pangu', text => pangu.spaceText(text))
+```
+
+用 `text-formatter` 选择排版函数。首次渲染、更新 `content` 和调用 `setContent()` 时都会应用当前函数。切换名称会重新解析 `content` 属性中的原文。
+
+```xml
+<mp-markdown markdown content="{{article}}" />
+<mp-markdown markdown text-formatter="pangu" content="{{article}}" />
+```
+
+### 使用自定义排版函数
+
+也可以注册自己的同步函数，无需安装 Pangu。下面的示例把正文中的 `github` 统一写成 `GitHub`。可同时注册多个函数，每个组件按名称选择一个。
+
+```js
+const { registerTextFormatter } = require('@darknessomi/mp-markdown/formatter')
+
+registerTextFormatter('brand', text => text.replace(/\bgithub\b/gi, 'GitHub'))
+```
+
+```xml
+<mp-markdown markdown text-formatter="brand" content="在 **github** 上查看源码" />
+```
+
+### 排版范围
+
+- Markdown 和 HTML 解析完成后，逐个处理正文文本节点，保留节点两端的空白。加粗、列表、表格中的文字都能排版。链接内文字、代码、预格式化文本、图片、属性和锚点保持不变。
+- 函数接收字符串并同步返回字符串，返回值只作为文本显示。未指定、未注册、函数抛错或返回非字符串时保留原文。
+- 不跨节点补空格。例如 `支持**JS**和HTML` 中的 `JS` 两侧仍需在原文中留空格。解析器未识别的强调语法也不会被重新解析。
+
+## 从小程序自定义样式
+
+用 `container-style` 设置基础排版，用 `tag-style` 覆盖标签样式。将样式与内容一起初始化，无需修改 npm 构建产物。下例去掉段落间距、引用装饰和删除线，并让宽表格单独滚动。
+
+```js
+Page({
+  data: {
+    article: '正文与 **加粗**　~~原文~~\n\n> 引用文字\n\n1. 第一层\n   - 第二层',
+    body: 'font-size:18px;color:#0D1119;line-height:1.9;letter-spacing:0.25px;height:fit-content',
+    tags: {
+      p: 'margin:0',
+      blockquote: 'margin:0;padding:0;border-left:none;color:inherit',
+      del: 'text-decoration:none',
+      strong: 'font-weight:600',
+      table: 'width:max-content;max-width:none;overflow:visible'
+    }
+  }
+})
+```
+
+```xml
+<view class="article">
+  <mp-markdown markdown scroll-table container-style="{{body}}" tag-style="{{tags}}" content="{{article}}" />
+</view>
+```
+
+列表标记和嵌套关系需要选择器。Markdown 模式下，普通列表和带链接的列表都提供 `.md-ol`、`.md-ul`、`.md-li`。在 `app.wxss` 中用外层类名限制样式范围。
+
+```css
+.article .md-li::marker {
+  letter-spacing: -1px;
+}
+
+.article .md-ol .md-ul {
+  list-style-type: circle;
+}
+```
+
+如果外层 `.article` 位于自定义组件内部，可在该组件设置 `options: { addGlobalClass: true }`，或把 `.article` 放到页面上包住整个组件。不同客户端对 `::marker` 的支持可能有差异，上线前请在目标机型确认。
 
 ## 自定义组件包
 
-使用 Node.js 22.18+，建议使用 Node.js 24。在仓库根目录运行：
+以下步骤适用于需要更改内置插件或样式的开发者。使用 Node.js 22.18+，建议使用 Node.js 24。先获取源码，再构建组件。
 
 ```sh
+git clone https://github.com/darknessomi/mp-markdown.git
+cd mp-markdown
 npm ci
 npm run build
 ```
 
-编辑 [tools/config.js](tools/config.js) 后重新构建。下面的配置保留 Markdown，启用代码高亮，并调整段落行距。
+编辑 [tools/config.js](https://github.com/darknessomi/mp-markdown/blob/master/tools/config.js) 后重新构建。下面的配置保留 Markdown，启用代码高亮，并调整段落行距。
 
 ```js
 module.exports = {
@@ -70,7 +199,7 @@ module.exports = {
 }
 ```
 
-只渲染 HTML 时可将 `plugins` 设为 `[]`，构建结果将不包含 Marked。可选功能见 [插件列表](plugins/README.md)。
+只渲染 HTML 时可将 `plugins` 设为 `[]`，构建结果将不包含 Marked。可选功能见 [插件列表](https://github.com/darknessomi/mp-markdown/blob/master/plugins/README.md)。
 
 ## 本地开发
 
@@ -79,12 +208,12 @@ module.exports = {
 | `npm run build` | 生成可直接复制的 `dist/mp-weixin`，覆盖旧构建 |
 | `npm run dev` | 生成微信开发者工具示例 `dev/mp-weixin` |
 | `npm run watch` | 监听源码、插件和配置变化，重新生成示例 |
-| `npm test` | 构建示例并运行组件、解析器和构建测试 |
+| `npm test` | 构建示例和测试专用的 `pangu/shared`，运行组件、排版、解析器和构建测试 |
 | `npm run lint`、`npm run lintcss` | 检查 JavaScript 和 WXSS |
 
 保留 `build:weixin`、`dev:weixin` 和 `watch:weixin` 命令。首次在微信开发者工具中导入 `dev/mp-weixin` 时，选择有权限的 AppID。本地配置不提交，重新构建示例时会保留。
 
-组件源码在 [src/miniprogram](src/miniprogram)，示例源码在 [tools/demo/miniprogram](tools/demo/miniprogram)。修改源码后重新生成正式包，避免直接编辑 `dist`。升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
+组件源码在 [src/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/src/miniprogram)，示例源码在 [tools/demo/miniprogram](https://github.com/darknessomi/mp-markdown/tree/master/tools/demo/miniprogram)。修改源码后重新生成正式包，避免直接编辑 `dist`。升级 Marked 时更新 `package.json` 和锁文件，运行测试并在目标微信客户端复测。旧版 JavaScript 引擎可能缺少 Marked 使用的 Unicode 正则、`Array.prototype.at` 或 `Object.hasOwn`。
 
 ## 致谢
 
@@ -93,4 +222,4 @@ module.exports = {
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)，保留原项目的版权声明。构建时，组件和已启用插件的许可文本会合并到 [dist/mp-weixin/LICENSE](dist/mp-weixin/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。
+本项目采用 [MIT 许可证](https://github.com/darknessomi/mp-markdown/blob/master/LICENSE)，保留原项目的版权声明。构建时，组件和已启用插件的许可文本会合并到 [dist/mp-weixin/LICENSE](https://github.com/darknessomi/mp-markdown/blob/master/dist/mp-weixin/LICENSE)。运行时代码不引用该文件，复制或分发组件源码时请保留它。

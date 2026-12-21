@@ -57,3 +57,13 @@ test('whitespace-only Markdown clears the previous render', () => {
   vm.setContent('  \n')
   expect(vm.data.nodes).toHaveLength(0)
 })
+
+test.each(['普通文字', '[链接](/pages/detail)'])('Markdown list classes survive both render paths for %s', text => {
+  const [ol] = render('1. ' + text + '\n   - ' + text).data.nodes
+  const li = ol.children[0]
+  const ul = li.children.find(child => child.name === 'ul')
+  expect(ol.attrs.class).toBe('md-ol')
+  expect(li.attrs.class).toBe('md-li')
+  expect(ul.attrs.class).toBe('md-ul')
+  expect(ul.children[0].attrs.class).toBe('md-li')
+})

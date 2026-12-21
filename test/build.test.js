@@ -5,7 +5,8 @@ const assemble = require('../tools/plugin')
 
 test('the HTML-only build contains no Markdown code or styling', () => {
   const files = assemble({ plugins: [], externStyle: '', customElements: [] })
-  expect(Object.keys(files)).toHaveLength(9)
+  expect(Object.keys(files)).toHaveLength(10)
+  expect(files['formatter.js']).toContain('registerTextFormatter')
   expect(files['index.js']).not.toContain('markdown')
   expect(files['node/node.wxss']).not.toContain('.md-')
 })
@@ -39,5 +40,6 @@ test('distribution has one standalone license and no npm runtime import', () => 
   for (const file of entries.filter(file => /\.(js|wxml|wxss|json)$/.test(file))) {
     const source = fs.readFileSync(dir + '/' + file, 'utf8')
     expect(source).not.toMatch(/MIT License|@license|\/\*!|require\(['"]marked['"]\)|['"]\.\/LICENSE['"]/i)
+    expect(source).not.toMatch(/pangu|\.spaceText\(/i)
   }
 })

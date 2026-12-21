@@ -1,12 +1,21 @@
 {
   "name": "@darknessomi/mp-markdown",
   "version": "0.1.0",
-  "description": "原生微信小程序 Markdown 与 HTML 富文本组件",
+  "description": "原生微信小程序 Markdown 与 HTML 富文本组件，支持按需接入 Pangu 中英文排版",
   "miniprogram": "dist/mp-weixin",
   "files": [
-    "dist/mp-weixin"
+    "dist/mp-weixin",
+    "formatter.js",
+    "formatter.d.ts"
   ],
-  "repository": "https://github.com/darknessomi/mp-markdown",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darknessomi/mp-markdown.git"
+  },
   "author": "darknessomi",
   "license": "MIT",
   "keywords": [
@@ -14,7 +23,8 @@
     "miniprogram",
     "rich-text",
     "html",
-    "markdown"
+    "markdown",
+    "pangu"
   ],
   "engines": {
     "node": ">=22.18.0"
@@ -26,7 +36,7 @@
     "dev:weixin": "npm run dev",
     "watch": "node --watch --watch-path=src --watch-path=plugins --watch-path=tools --watch-path=test/content.js tools/build.js --dev",
     "watch:weixin": "npm run watch",
-    "test": "npm run dev && jest --runInBand",
+    "test": "npm run dev && esbuild pangu/shared --bundle --platform=neutral --format=cjs --target=es2018 --outfile=dev/pangu.js && jest --runInBand",
     "coverage": "npm test -- --coverage",
     "lint": "standard",
     "lintcss": "stylelint \"src/**/*.wxss\""
@@ -63,6 +73,7 @@
     "jest-environment-jsdom": "^30.5.2",
     "marked": "18.4.2",
     "miniprogram-simulate": "^1.7.0",
+    "pangu": "11.0.0",
     "standard": "^17.1.2",
     "stylelint": "^16.18.0",
     "stylelint-config-recess-order": "^7.10.2",

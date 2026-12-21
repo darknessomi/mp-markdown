@@ -1,5 +1,5 @@
 const { marked } = require('marked')
-const styledTags = new Set(['p', 'table', 'tr', 'td', 'th', 'blockquote', 'pre', 'code'])
+const styledTags = new Set(['p', 'ol', 'ul', 'li', 'table', 'tr', 'td', 'th', 'blockquote', 'pre', 'code'])
 
 function Markdown (vm) {
   this.vm = vm

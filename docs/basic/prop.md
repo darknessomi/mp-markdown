@@ -6,10 +6,12 @@
 | --- | --- | --- |
 | `content` | 空字符串 | 需要渲染的内容 |
 | `markdown` | `false` | 使用 [Markdown 插件](../../plugins/markdown/README.md) 解析输入 |
+| `text-formatter` | 空字符串 | 选择已注册的 [Pangu 或自定义排版函数](../../README.md#pangu-中英文排版)，例如 `text-formatter="pangu"`。未注册、抛错或返回非字符串时保留原文 |
 | `container-style` | 空字符串 | 容器行内样式，例如 `padding: 16px` |
 | `tag-style` | 空对象 | 标签名到行内样式的映射，例如 `{p: 'line-height:1.8'}`，需在传入内容前设置 |
 | `domain` | 空字符串 | 用于补全资源路径的主域名，含协议。不会拼接链接的 `href` |
-| `copy-link` | `true` | 点击外部链接时复制到剪贴板，可关闭后在 `linktap` 中接管 |
+| `link-mode` | `default` | `default` 触发 `linktap` 后按链接类型执行默认操作。设为 `event` 时只触发事件，页面跳转、锚点跳转和自动复制均关闭 |
+| `copy-link` | `true` | 控制默认模式下外部链接的自动复制。设为 `false` 仍会处理内部页面和锚点 |
 | `error-img` | 空字符串 | 图片加载失败时的占位图片，路径不拼接 `domain` |
 | `loading-img` | 空字符串 | 图片加载中的占位图片，路径不拼接 `domain` |
 | `lazy-load` | `false` | 图片懒加载 |

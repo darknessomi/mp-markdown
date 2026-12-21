@@ -16,12 +16,22 @@ Component({
      * @description 用于渲染的 html 字符串
      * @type {String}
      */
-    content: {
+    content: String,
+
+    /**
+     * @description 已注册的纯文本格式化函数名称，默认不处理
+     * @type {String}
+     */
+    textFormatter: String,
+
+    /**
+     * @description 链接点击行为，event 仅触发 linktap
+     * @type {String}
+     * @default 'default'
+     */
+    linkMode: {
       type: String,
-      value: '',
-      observer (content) {
-        this.setContent(content)
-      }
+      value: 'default'
     },
 
     /**
@@ -125,6 +135,12 @@ Component({
      * @default false
      */
     useAnchor: null
+  },
+
+  observers: {
+    'content, textFormatter' (content) {
+      this.setContent(content)
+    }
   },
 
   created () {

@@ -1,0 +1,1 @@
+const formatters=new Map;function registerTextFormatter(t,o){typeof t!="string"||!t||typeof o!="function"||formatters.set(t,r=>{const e=r.trim();if(!e)return r;try{const n=o(e);return typeof n!="string"?r:e===r?n:r.replace(e,()=>n)}catch(n){return r}})}function getTextFormatter(t){return formatters.get(t)}module.exports={registerTextFormatter,getTextFormatter};

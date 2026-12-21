@@ -2,6 +2,9 @@
  * @fileoverview html 解析器
  */
 
+const { getTextFormatter } = require('./formatter')
+const protectedTags = makeMap('a,code,pre,kbd,samp,svg,audio,video')
+
 // 配置
 const config = {
   // 信任的标签（保持标签名不变）
@@ -177,10 +180,16 @@ Parser.prototype.parse = function (content, append) {
     }
   }
 
+  const format = getTextFormatter(this.options.textFormatter)
+  if (format) this.textNodes = []
   new Lexer(this).parse(content)
   // 出栈未闭合的标签
   while (this.stack.length) {
     this.popNode()
+  }
+  // 标题锚点等插件处理完原文后再改显示文本，结果不再经过解析器。
+  if (format) {
+    for (const node of this.textNodes) node.text = format(node.text)
   }
   if (this.nodes.length > 50) {
     mergeNodes(this.nodes)
@@ -1045,6 +1054,9 @@ Parser.prototype.onText = function (text) {
   node.type = 'text'
   node.text = decodeEntity(text)
   if (this.hook(node)) {
+    if (this.textNodes && !this.xml && !this.stack.some(parent => protectedTags[parent.name] || config.ignoreTags[parent.name])) {
+      this.textNodes.push(node)
+    }
     if (this.options.selectable === 'force' && system.includes('iOS') && !wx.canIUse('rich-text.user-select')) {
       this.expose()
     }
